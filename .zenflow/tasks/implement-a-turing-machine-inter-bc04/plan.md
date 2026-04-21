@@ -43,7 +43,8 @@ Save to `{@artifacts_path}/spec.md` with:
 - Data model / API / interface changes
 - Verification approach using project lint/test commands
 
-### [ ] Step: Planning
+### [x] Step: Planning
+<!-- chat-id: e3f5ba32-12d6-4d46-ad81-a483f113e01e -->
 
 Create a detailed implementation plan based on `{@artifacts_path}/spec.md`.
 
@@ -59,8 +60,104 @@ If the feature is trivial and doesn't warrant full specification, update this wo
 
 Save to `{@artifacts_path}/plan.md`.
 
-### [ ] Step: Implementation
+### [ ] Step: Project scaffolding
 
-This step should be replaced with detailed implementation tasks from the Planning step.
+Set up the Cargo project skeleton per spec §1 and §3.
 
-If Planning didn't replace this step, execute the tasks in `{@artifacts_path}/plan.md`, updating checkboxes as you go. Run planned tests/lint and record results in plan.md.
+- Create `Cargo.toml` declaring a single package with a library (`turing_machine`) and binary (`tm`). Dependencies: `clap` (derive), `thiserror`, `anyhow` (binary only). Dev-dependencies: `assert_cmd`, `predicates`, optionally `insta`.
+- Add `rust-toolchain.toml` pinning a stable channel (1.78+).
+- Ensure `.gitignore` covers `target/`, `Cargo.lock` policy (keep for binary), `*.log`, editor dirs.
+- Create empty module files referenced in spec §3: `src/lib.rs`, `src/machine.rs`, `src/tape.rs`, `src/program.rs`, `src/parser.rs`, `src/trace.rs`, `src/error.rs`, `src/bin/tm.rs`.
+- Create empty `examples/`, `docs/`, and `tests/` directories.
+- Verification: `cargo build --all-targets` succeeds; `cargo fmt --check` passes.
+
+### [ ] Step: Core data model (program + tape + errors)
+
+Implement spec §2, §5 (types), and §7 (error enums), together with unit tests.
+
+- `src/program.rs`: `StateId`, `Symbol`, `Move` (with `L`/`R`/`S` display), `Transition`, `Program`. All `Debug + Clone`.
+- `src/tape.rs`: `Tape` backed by `VecDeque<Symbol>` with an origin offset; methods `read`, `write`, `move_head`, `head_position`, `render_window`, `trimmed`. Auto-extend with blanks on out-of-bounds access.
+- `src/error.rs`: `ParseError { file, line, col, kind: ParseErrorKind }` and `InterpreterError` variants per spec §7, both via `#[derive(thiserror::Error, Debug)]`.
+- Unit tests: tape two-sided growth + rendering; `Move` parse/display roundtrip; error `Display` format matches the rustc-style diagnostic shown in spec §4.3.
+- Verification: `cargo test --lib` green; `cargo clippy -- -D warnings` clean.
+
+### [ ] Step: Program-file parser
+
+Implement the hand-written `.tm` parser per spec §4, including error reporting with `(line, col)` positions.
+
+- `src/parser.rs`: public `Program::from_str(src: &str) -> Result<Program, ParseError>` and `Program::from_file(path: &Path) -> Result<Program, ParseError>` (also surfacing I/O errors wrapped into `ParseError`).
+- Grammar per spec §4.1: header directives (`name`, `description`, `states`, `input`, `tape`, `blank`, `start`, `accept`, `reject`) and transitions `state symbol -> state symbol move`. Comments (`#`) and blank lines skipped. Headers precede transitions; duplicate headers or duplicate `(state, symbol)` transitions → parse error.
+- Validation: every transition references declared states/symbols; blank ∈ `Γ`; `Σ ⊆ Γ \ {blank}`; implicit `__reject__` state synthesised if `reject:` omitted.
+- Unit tests: happy path for the unary-successor example embedded in spec §4.2; at least one test per `ParseErrorKind` variant (`UnknownDirective`, `DuplicateTransition`, `UndeclaredState`, `UndeclaredSymbol`, `MissingHeader`, `InvalidMove`, `NonCharSymbol`); position reporting correctness.
+- Verification: `cargo test --lib parser` green.
+
+### [ ] Step: Machine step/run loop
+
+Implement the interpreter core per spec §2.5 and §5.
+
+- `src/machine.rs`: `Machine<'p>` holding `&'p Program`, `Tape`, head `isize`, current state, step counter. Constructor validates that `input` contains only `Σ` and no blank.
+- `StepOutcome { Running, Halted(Halt) }`, `Halt { Accept, Reject { reason }, StepLimit }`, `RunOutcome` (final tape snapshot, halt, steps). Undefined transition → implicit reject.
+- `Machine::step` performs one transition; `Machine::run(max_steps, &mut dyn Tracer)` loops until halt, invoking the tracer before each step.
+- Unit tests: single-step semantics for each `Move` (L/R/S), undefined transition routes to reject with a meaningful reason, step-limit returns `Halt::StepLimit`, blank-in-input rejected at construction, a tiny 2-state accept program runs to completion with correct final tape.
+- Verification: `cargo test --lib machine` green; non-halting program with `max_steps = 100` returns `Halt::StepLimit` (also pinned as the §10.3 safety test).
+
+### [ ] Step: Tracing + interactive stepping
+
+Implement spec §5 and §8.
+
+- `src/trace.rs`: `Tracer` trait with `on_step(&mut self, event: &TraceEvent)`, plus `TraceEvent<'a>` carrying `(step, state, head, read, transition)`.
+- `NullTracer` (no-op), `TextTracer<W: Write>` writing one line per step in the format shown in spec §8, `InteractiveTracer` which prints the same line and blocks on `stdin` for `Enter` / `q` (quit) / `c` (continue non-interactively).
+- Unit tests: `TextTracer` output format is stable on a fixed synthetic `TraceEvent` (snapshot via `insta` or plain `assert_eq!` against an expected string); `NullTracer` is a pure no-op.
+- Verification: `cargo test --lib trace` green.
+
+### [ ] Step: CLI binary (`tm`)
+
+Implement spec §6 using `clap` derive.
+
+- `src/bin/tm.rs`: subcommands `run`, `check`, `explain`. Flags for `run`: `--input`, `--trace`, `--step`, `--show-state`, `--max-steps`, `--blank-as`. Warn if both `--trace` and `--step` provided, prefer the first.
+- Map outcomes to exit codes 0/1/2/3 per spec §6.
+- All library calls go through the public API from step 2–5; `main` uses `anyhow::Result` for display.
+- CLI tests in `tests/cli.rs` with `assert_cmd` + `predicates`: one accept, one reject, one step-limit, one parse-error path, plus `tm check` and `tm explain` smoke tests. Assertions on exit code and stderr content.
+- Verification: `cargo test --test cli` green; `cargo run --bin tm -- run examples/unary_successor.tm --input 111 --show-state` produces the expected final tape.
+
+### [ ] Step: Simple example programs + per-example E2E
+
+Ship the simpler half of the required programs plus their E2E tests. Each `.tm` file must start with `name:` / `description:`, and each example gains ≥1 assertion pair.
+
+- Examples: `unary_successor.tm`, `unary_predecessor.tm`, `unary_addition.tm`, `binary_increment.tm`, `binary_addition.tm`, `even_length.tm`.
+- `tests/examples_e2e.rs`: one `#[test]` per example, loading the file via `Program::from_file`, running on inline input constants, asserting `(trimmed_final_tape, Halt)`. Binary examples follow the `<arg1>#<arg2>` tape convention (spec §9).
+- Verification: `cargo test --test examples_e2e` green for each of these six programs; `tm check` passes on each file.
+
+### [ ] Step: Complex example programs + per-example E2E
+
+Ship the advanced examples and the non-halting safety E2E.
+
+- Examples: `palindrome.tm`, `binary_multiplication.tm`, `matrix_multiplication.tm` (fixed 2×2, unary entries separated by `,`, operands separated by `#` per spec §9), `approx_sqrt.tm` (floor(sqrt(n)) on unary via successive odd subtraction).
+- Extend `tests/examples_e2e.rs`: matrix-mult and approx-sqrt each use a table of ≥3 input/output pairs. Palindrome: one accept and one reject case.
+- Add `tests/examples_e2e.rs::non_halting_is_bounded` using a tiny loop-forever program with `max_steps = 1_000` asserting `Halt::StepLimit` (spec §10.3).
+- Verification: `cargo test --test examples_e2e` green across all ten examples + the non-halting test.
+
+### [ ] Step: Documentation
+
+Author the four docs from spec §11 plus rustdoc coverage.
+
+- `docs/what-is-a-turing-machine.md`: intuition, history, 7-tuple, halting, mapping to this project. No Rust code.
+- `docs/program-format.md`: annotated grammar, a worked unary-successor walkthrough, and a table of the common parse errors with example messages.
+- `docs/cli.md`: every flag, every exit code, a real `--trace` sample captured from `tm run`.
+- `docs/walkthrough-binary-addition.md`: paragraph-by-paragraph narration of `binary_addition.tm` with trace excerpts.
+- `README.md` (top-level): project intro, quick start (`cargo run --bin tm -- run examples/palindrome.tm --input 1011101`), links to each doc.
+- `examples/README.md`: index with one-line descriptions in easy → hard reading order.
+- Doc comments on every public item in `src/lib.rs`, `machine.rs`, `program.rs`, `tape.rs`, `trace.rs`, `error.rs`.
+- Verification: `cargo doc --no-deps` builds clean with no warnings; links in `README.md` resolve.
+
+### [ ] Step: Final verification
+
+Run the canonical verification matrix from spec §12 and record results.
+
+- `cargo fmt --all -- --check`
+- `cargo clippy --all-targets --all-features -- -D warnings`
+- `cargo build --all-targets`
+- `cargo test --all-targets`
+- `cargo doc --no-deps`
+- Hand smoke: `cargo run --bin tm -- run examples/palindrome.tm --input 1011101 --show-state` and `... --trace` on `binary_addition.tm`.
+- Map success criteria (PRD §6.1–§6.5) to the specific tests/docs that satisfy them, and record the mapping in a short "Verification log" section appended to this plan.
