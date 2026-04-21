@@ -106,7 +106,8 @@ Implement the interpreter core per spec §2.5 and §5.
 - Unit tests: single-step semantics for each `Move` (L/R/S), undefined transition routes to reject with a meaningful reason, step-limit returns `Halt::StepLimit`, blank-in-input rejected at construction, a tiny 2-state accept program runs to completion with correct final tape.
 - Verification: `cargo test --lib machine` green; non-halting program with `max_steps = 100` returns `Halt::StepLimit` (also pinned as the §10.3 safety test).
 
-### [ ] Step: Tracing + interactive stepping
+### [x] Step: Tracing + interactive stepping
+<!-- chat-id: c3614212-0a7a-4aad-b77e-48b59df3e50a -->
 
 Implement spec §5 and §8.
 

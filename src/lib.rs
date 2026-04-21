@@ -22,4 +22,4 @@ pub use error::{InterpreterError, ParseError, ParseErrorKind};
 pub use machine::{Halt, Machine, RejectReason, RunOutcome, StepOutcome};
 pub use program::{Move, Program, StateId, Symbol, Transition};
 pub use tape::Tape;
-pub use trace::{NullTracer, TraceEvent, Tracer};
+pub use trace::{InteractiveTracer, NullTracer, TextTracer, TraceEvent, Tracer};
