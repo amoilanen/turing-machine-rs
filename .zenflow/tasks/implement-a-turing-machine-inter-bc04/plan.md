@@ -26,7 +26,8 @@ Focus on **what** the feature should do and **why**, not **how** it should be bu
 
 Save the PRD to `{@artifacts_path}/requirements.md`.
 
-### [ ] Step: Technical Specification
+### [x] Step: Technical Specification
+<!-- chat-id: ebf324c4-4309-4afc-9a1f-6cb92a511758 -->
 
 Create a technical specification based on the PRD in `{@artifacts_path}/requirements.md`.
 
