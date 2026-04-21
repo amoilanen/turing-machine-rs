@@ -83,7 +83,8 @@ Implement spec §2, §5 (types), and §7 (error enums), together with unit tests
 - Unit tests: tape two-sided growth + rendering; `Move` parse/display roundtrip; error `Display` format matches the rustc-style diagnostic shown in spec §4.3.
 - Verification: `cargo test --lib` green; `cargo clippy -- -D warnings` clean.
 
-### [ ] Step: Program-file parser
+### [x] Step: Program-file parser
+<!-- chat-id: fd7147cb-ea70-4b35-994c-81ee87f5cf2c -->
 
 Implement the hand-written `.tm` parser per spec §4, including error reporting with `(line, col)` positions.
 
