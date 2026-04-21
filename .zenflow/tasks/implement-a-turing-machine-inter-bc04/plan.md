@@ -72,7 +72,8 @@ Set up the Cargo project skeleton per spec §1 and §3.
 - Create empty `examples/`, `docs/`, and `tests/` directories.
 - Verification: `cargo build --all-targets` succeeds; `cargo fmt --check` passes.
 
-### [ ] Step: Core data model (program + tape + errors)
+### [x] Step: Core data model (program + tape + errors)
+<!-- chat-id: a5ed037e-f600-44aa-b1e9-d9e1140fcb28 -->
 
 Implement spec §2, §5 (types), and §7 (error enums), together with unit tests.
 
