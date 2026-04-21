@@ -116,7 +116,8 @@ Implement spec §5 and §8.
 - Unit tests: `TextTracer` output format is stable on a fixed synthetic `TraceEvent` (snapshot via `insta` or plain `assert_eq!` against an expected string); `NullTracer` is a pure no-op.
 - Verification: `cargo test --lib trace` green.
 
-### [ ] Step: CLI binary (`tm`)
+### [x] Step: CLI binary (`tm`)
+<!-- chat-id: b4777b2f-ef6f-4ad9-b346-6e55d6ab9089 -->
 
 Implement spec §6 using `clap` derive.
 

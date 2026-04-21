@@ -444,7 +444,7 @@ step=1  state=q1  head=+1  read='1'  ->  HALT (no transition)
         let mut tracer = InteractiveTracer::with_io(input, &mut output);
         tracer.on_step(&ev);
         tracer.on_step(&ev); // must not block/read again
-        // Only the first call prompted (got EOF and switched to continuing).
+                             // Only the first call prompted (got EOF and switched to continuing).
         let out = String::from_utf8(output).unwrap();
         assert_eq!(out.matches("[Enter]=step").count(), 1);
     }
