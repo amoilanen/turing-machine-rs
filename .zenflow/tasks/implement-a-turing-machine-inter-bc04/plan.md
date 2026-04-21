@@ -60,7 +60,8 @@ If the feature is trivial and doesn't warrant full specification, update this wo
 
 Save to `{@artifacts_path}/plan.md`.
 
-### [ ] Step: Project scaffolding
+### [x] Step: Project scaffolding
+<!-- chat-id: f428face-9755-42ee-af4d-811aca4c3f16 -->
 
 Set up the Cargo project skeleton per spec §1 and §3.
 
