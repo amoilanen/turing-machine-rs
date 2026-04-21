@@ -94,7 +94,9 @@ Implement the hand-written `.tm` parser per spec §4, including error reporting 
 - Unit tests: happy path for the unary-successor example embedded in spec §4.2; at least one test per `ParseErrorKind` variant (`UnknownDirective`, `DuplicateTransition`, `UndeclaredState`, `UndeclaredSymbol`, `MissingHeader`, `InvalidMove`, `NonCharSymbol`); position reporting correctness.
 - Verification: `cargo test --lib parser` green.
 
-### [ ] Step: Machine step/run loop
+### [x] Step: Machine step/run loop
+<!-- chat-id: 043ff589-7659-400b-96e3-17a378fc250b -->
+<!-- chat-id: 043ff589-7659-400b-96e3-17a378fc250b -->
 
 Implement the interpreter core per spec §2.5 and §5.
 

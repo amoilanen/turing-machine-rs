@@ -19,5 +19,7 @@ pub mod tape;
 pub mod trace;
 
 pub use error::{InterpreterError, ParseError, ParseErrorKind};
+pub use machine::{Halt, Machine, RejectReason, RunOutcome, StepOutcome};
 pub use program::{Move, Program, StateId, Symbol, Transition};
 pub use tape::Tape;
+pub use trace::{NullTracer, TraceEvent, Tracer};
