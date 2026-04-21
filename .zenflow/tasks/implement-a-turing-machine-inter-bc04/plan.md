@@ -127,7 +127,8 @@ Implement spec §6 using `clap` derive.
 - CLI tests in `tests/cli.rs` with `assert_cmd` + `predicates`: one accept, one reject, one step-limit, one parse-error path, plus `tm check` and `tm explain` smoke tests. Assertions on exit code and stderr content.
 - Verification: `cargo test --test cli` green; `cargo run --bin tm -- run examples/unary_successor.tm --input 111 --show-state` produces the expected final tape.
 
-### [ ] Step: Simple example programs + per-example E2E
+### [x] Step: Simple example programs + per-example E2E
+<!-- chat-id: f5558461-07be-4c72-88f9-caeecdc3d068 -->
 
 Ship the simpler half of the required programs plus their E2E tests. Each `.tm` file must start with `name:` / `description:`, and each example gains ≥1 assertion pair.
 
