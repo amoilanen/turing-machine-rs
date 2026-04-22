@@ -33,7 +33,12 @@ pub enum RejectReason {
     ReachedRejectState,
     /// No transition was defined for `(state, symbol)`. The machine treats
     /// this as an implicit reject per spec §2.5.
-    UndefinedTransition { state: StateId, symbol: Symbol },
+    UndefinedTransition {
+        /// The state the machine was in when it got stuck.
+        state: StateId,
+        /// The symbol under the head at the time.
+        symbol: Symbol,
+    },
 }
 
 impl fmt::Display for RejectReason {
@@ -50,8 +55,14 @@ impl fmt::Display for RejectReason {
 /// A halt classification. See the module-level docs for the three cases.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Halt {
+    /// The machine entered an accept state.
     Accept,
-    Reject { reason: RejectReason },
+    /// The machine halted in reject (declared reject state, or undefined δ).
+    Reject {
+        /// Finer-grained classification of *why* the machine rejected.
+        reason: RejectReason,
+    },
+    /// The machine exceeded the caller-provided `max_steps` budget.
     StepLimit,
 }
 
@@ -68,8 +79,12 @@ pub enum StepOutcome {
 /// snapshot of the tape at halt time.
 #[derive(Debug, Clone)]
 pub struct RunOutcome {
+    /// How the machine halted.
     pub halt: Halt,
+    /// Total number of transitions successfully applied during this run.
     pub steps: u64,
+    /// Snapshot of the tape at halt time. Use [`Tape::trimmed`] for a
+    /// blank-stripped rendering suitable for assertions.
     pub tape: Tape,
 }
 

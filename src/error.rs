@@ -75,45 +75,64 @@ impl std::error::Error for ParseError {
 /// wrapper prepends `error:` and appends the `--> file:line:col` locator.
 #[derive(Debug, Error)]
 pub enum ParseErrorKind {
+    /// Header directive name is not one of the recognised keywords.
     #[error("unknown directive '{0}'")]
     UnknownDirective(String),
 
+    /// A required header was not provided in the source file.
     #[error("missing required header '{0}'")]
     MissingHeader(&'static str),
 
+    /// The same header directive appears more than once.
     #[error("duplicate header '{0}'")]
     DuplicateHeader(String),
 
+    /// Two transitions share the same `(state, read)` left-hand side.
     #[error("duplicate transition for ({state}, '{symbol}')")]
-    DuplicateTransition { state: String, symbol: char },
+    DuplicateTransition {
+        /// Source state of both conflicting transitions.
+        state: String,
+        /// Symbol read by both conflicting transitions.
+        symbol: char,
+    },
 
+    /// A transition references a state that was not listed under `states:`.
     #[error("undeclared state '{0}'")]
     UndeclaredState(String),
 
+    /// A transition references a symbol that is not in `tape:`.
     #[error("undeclared symbol '{0}'")]
     UndeclaredSymbol(char),
 
+    /// The move column was not `L`, `R`, or `S`.
     #[error("invalid move '{0}' (expected one of L, R, S)")]
     InvalidMove(String),
 
+    /// A "symbol" token was more than one character.
     #[error("expected a single-character symbol, found '{0}'")]
     NonCharSymbol(String),
 
+    /// A header directive was present but had no value after the colon.
     #[error("expected header value for '{0}'")]
     EmptyHeaderValue(&'static str),
 
+    /// A transition line did not match the `state read -> state write move` shape.
     #[error("invalid transition syntax: {0}")]
     InvalidTransition(String),
 
+    /// The declared blank symbol is not in the tape alphabet.
     #[error("blank symbol '{0}' must be a member of the tape alphabet")]
     BlankNotInTapeAlphabet(char),
 
+    /// An input-alphabet symbol is equal to the blank symbol.
     #[error("input alphabet symbol '{0}' must not equal the blank")]
     InputContainsBlank(char),
 
+    /// An input-alphabet symbol is not a member of the tape alphabet.
     #[error("input alphabet symbol '{0}' must be a member of the tape alphabet")]
     InputNotInTapeAlphabet(char),
 
+    /// The file could not be read from disk.
     #[error("I/O error: {0}")]
     Io(String),
 }
@@ -125,12 +144,15 @@ pub enum ParseErrorKind {
 /// are normal outcomes returned as `Halt` values.
 #[derive(Debug, Error)]
 pub enum InterpreterError {
+    /// `--input` contained the blank symbol, which is not a valid tape input.
     #[error("input contains the blank symbol '{0}'")]
     InputContainsBlank(char),
 
+    /// `--input` contained a symbol not listed in `Σ`.
     #[error("input contains symbol '{0}' outside the declared input alphabet")]
     InputOutsideAlphabet(char),
 
+    /// Propagated from the standard library I/O layer.
     #[error("I/O error: {0}")]
     IoError(#[from] std::io::Error),
 }

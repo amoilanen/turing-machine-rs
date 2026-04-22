@@ -23,8 +23,11 @@ pub type Symbol = char;
 /// not change computational power.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Move {
+    /// Move the head one cell to the left.
     Left,
+    /// Move the head one cell to the right.
     Right,
+    /// Leave the head where it is.
     Stay,
 }
 
@@ -86,8 +89,11 @@ impl std::error::Error for InvalidMove {}
 /// `(next_state, write_symbol, move)`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Transition {
+    /// The state the machine enters after applying this transition.
     pub next: StateId,
+    /// The symbol written into the current cell.
     pub write: Symbol,
+    /// How the head moves after the write.
     pub mv: Move,
 }
 
@@ -102,15 +108,26 @@ pub struct Transition {
 /// debug dumps are deterministic.
 #[derive(Debug, Clone)]
 pub struct Program {
+    /// Human-readable program name, from the `name:` header.
     pub name: String,
+    /// One-line program description, from the `description:` header.
     pub description: String,
+    /// `Q` — the finite set of states.
     pub states: BTreeSet<StateId>,
+    /// `Σ` — input alphabet. Symbols legal in `--input`.
     pub input_alphabet: BTreeSet<Symbol>,
+    /// `Γ` — tape alphabet. Superset of `Σ ∪ {blank}`.
     pub tape_alphabet: BTreeSet<Symbol>,
+    /// The blank symbol; cells that have never been written read as this.
     pub blank: Symbol,
+    /// `q0` — the state the machine begins in.
     pub start: StateId,
+    /// `F_accept` — the set of accepting states.
     pub accept: BTreeSet<StateId>,
+    /// `q_reject` — the rejecting state. Synthesised as `__reject__` when
+    /// omitted from the source.
     pub reject: StateId,
+    /// `δ` — the transition table, keyed by `(state, read_symbol)`.
     pub transitions: BTreeMap<(StateId, Symbol), Transition>,
 }
 

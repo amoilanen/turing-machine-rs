@@ -146,7 +146,8 @@ Ship the advanced examples and the non-halting safety E2E.
 - Add `tests/examples_e2e.rs::non_halting_is_bounded` using a tiny loop-forever program with `max_steps = 1_000` asserting `Halt::StepLimit` (spec §10.3).
 - Verification: `cargo test --test examples_e2e` green across all ten examples + the non-halting test.
 
-### [ ] Step: Documentation
+### [x] Step: Documentation
+<!-- chat-id: addb79ed-4bd3-4319-b4ec-3604b4b13339 -->
 
 Author the four docs from spec §11 plus rustdoc coverage.
 
