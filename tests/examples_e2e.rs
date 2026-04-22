@@ -83,11 +83,11 @@ fn unary_predecessor_rejects_empty_input() {
 fn unary_addition_sums_operands() {
     let p = load("unary_addition.tm");
     for (input, expected) in [
-        ("#", ""),            // 0 + 0 = 0 (empty)
-        ("#11", "11"),        // 0 + 2 = 2
-        ("11#", "11"),        // 2 + 0 = 2
-        ("111#11", "11111"),  // 3 + 2 = 5
-        ("1#1111", "11111"),  // 1 + 4 = 5
+        ("#", ""),           // 0 + 0 = 0 (empty)
+        ("#11", "11"),       // 0 + 2 = 2
+        ("11#", "11"),       // 2 + 0 = 2
+        ("111#11", "11111"), // 3 + 2 = 5
+        ("1#1111", "11111"), // 1 + 4 = 5
     ] {
         assert_eq!(run(&p, input), (expected.to_string(), Halt::Accept));
     }
@@ -113,14 +113,14 @@ fn binary_increment_handles_simple_and_carry_cases() {
 fn binary_addition_sums_operands() {
     let p = load("binary_addition.tm");
     for (input, expected) in [
-        ("0#0", "0"),      // 0 + 0
-        ("1#0", "1"),      // 1 + 0
-        ("0#1", "1"),      // 0 + 1
-        ("1#1", "10"),     // 1 + 1 (carry out)
-        ("10#1", "11"),    // 2 + 1
-        ("11#1", "100"),   // 3 + 1 (propagating carry)
-        ("101#11", "1000"),// 5 + 3
-        ("11#11", "110"),  // 3 + 3
+        ("0#0", "0"),       // 0 + 0
+        ("1#0", "1"),       // 1 + 0
+        ("0#1", "1"),       // 0 + 1
+        ("1#1", "10"),      // 1 + 1 (carry out)
+        ("10#1", "11"),     // 2 + 1
+        ("11#1", "100"),    // 3 + 1 (propagating carry)
+        ("101#11", "1000"), // 5 + 3
+        ("11#11", "110"),   // 3 + 3
     ] {
         assert_eq!(run(&p, input), (expected.to_string(), Halt::Accept));
     }
@@ -174,13 +174,13 @@ fn approx_sqrt_computes_floor_sqrt() {
     // k² ≤ n < (k+1)². Each pair below is (n-as-unary, floor(sqrt(n))-as-unary).
     let p = load("approx_sqrt.tm");
     for (input, expected) in [
-        ("", ""),                    // sqrt(0)   = 0
-        ("1", "1"),                  // sqrt(1)   = 1
-        ("111", "1"),                // sqrt(3)   = 1
-        ("1111", "11"),              // sqrt(4)   = 2
-        ("11111111", "11"),          // sqrt(8)   = 2
-        ("111111111", "111"),        // sqrt(9)   = 3
-        ("1111111111111111", "1111"),// sqrt(16)  = 4
+        ("", ""),                     // sqrt(0)   = 0
+        ("1", "1"),                   // sqrt(1)   = 1
+        ("111", "1"),                 // sqrt(3)   = 1
+        ("1111", "11"),               // sqrt(4)   = 2
+        ("11111111", "11"),           // sqrt(8)   = 2
+        ("111111111", "111"),         // sqrt(9)   = 3
+        ("1111111111111111", "1111"), // sqrt(16)  = 4
     ] {
         assert_eq!(run(&p, input), (expected.to_string(), Halt::Accept));
     }
@@ -194,10 +194,10 @@ fn binary_multiplication_multiplies_operands() {
         ("1#0", "0"),
         ("0#1", "0"),
         ("1#1", "1"),
-        ("10#10", "100"),   // 2 * 2 = 4
-        ("11#11", "1001"),  // 3 * 3 = 9
-        ("101#11", "1111"), // 5 * 3 = 15
-        ("11#111", "10101"),// 3 * 7 = 21
+        ("10#10", "100"),    // 2 * 2 = 4
+        ("11#11", "1001"),   // 3 * 3 = 9
+        ("101#11", "1111"),  // 5 * 3 = 15
+        ("11#111", "10101"), // 3 * 7 = 21
     ] {
         assert_eq!(run(&p, input), (expected.to_string(), Halt::Accept));
     }
@@ -209,12 +209,12 @@ fn matrix_multiplication_computes_product() {
     // with each entry a unary tally (spec §9). Empty entries are zero.
     let p = load("matrix_multiplication.tm");
     for (input, expected) in [
-        (",,,#,,,",               ",,,"),              // 0 × 0 = 0
-        ("1,,,1#1,,,1",           "1,,,1"),            // I × I = I
-        ("1,,,#1,,,",             "1,,,"),             // only c11 nonzero
-        ("1,1,1,1#1,1,1,1",       "11,11,11,11"),      // J × J = 2J
-        ("11,,,1#1,,,1",          "11,,,1"),           // diag(2,1) × I
-        ("11,1,1,11#1,11,11,1",   "1111,11111,11111,1111"),
+        (",,,#,,,", ",,,"),                 // 0 × 0 = 0
+        ("1,,,1#1,,,1", "1,,,1"),           // I × I = I
+        ("1,,,#1,,,", "1,,,"),              // only c11 nonzero
+        ("1,1,1,1#1,1,1,1", "11,11,11,11"), // J × J = 2J
+        ("11,,,1#1,,,1", "11,,,1"),         // diag(2,1) × I
+        ("11,1,1,11#1,11,11,1", "1111,11111,11111,1111"),
     ] {
         assert_eq!(run(&p, input), (expected.to_string(), Halt::Accept));
     }

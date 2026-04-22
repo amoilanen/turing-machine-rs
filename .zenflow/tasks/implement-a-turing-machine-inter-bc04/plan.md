@@ -160,7 +160,8 @@ Author the four docs from spec §11 plus rustdoc coverage.
 - Doc comments on every public item in `src/lib.rs`, `machine.rs`, `program.rs`, `tape.rs`, `trace.rs`, `error.rs`.
 - Verification: `cargo doc --no-deps` builds clean with no warnings; links in `README.md` resolve.
 
-### [ ] Step: Final verification
+### [x] Step: Final verification
+<!-- chat-id: 2c10e504-407f-4583-a5da-df6d60ba3ab4 -->
 
 Run the canonical verification matrix from spec §12 and record results.
 
@@ -171,3 +172,33 @@ Run the canonical verification matrix from spec §12 and record results.
 - `cargo doc --no-deps`
 - Hand smoke: `cargo run --bin tm -- run examples/palindrome.tm --input 1011101 --show-state` and `... --trace` on `binary_addition.tm`.
 - Map success criteria (PRD §6.1–§6.5) to the specific tests/docs that satisfy them, and record the mapping in a short "Verification log" section appended to this plan.
+
+---
+
+## Verification log
+
+Ran on 2026-04-22.
+
+| Check | Result |
+| --- | --- |
+| `cargo fmt --all -- --check` | Initially failed on `tests/examples_e2e.rs` (comment alignment); fixed with `cargo fmt --all`. Clean afterwards. |
+| `cargo clippy --all-targets --all-features -- -D warnings` | Clean, no warnings. |
+| `cargo build --all-targets` | Clean. |
+| `cargo test --all-targets` | 89 tests pass: 65 library, 10 CLI (`tests/cli.rs`), 14 examples E2E (`tests/examples_e2e.rs`), 0 doc tests. |
+| `cargo doc --no-deps` | Clean, no warnings. |
+| Smoke: `tm run examples/palindrome.tm --input 1011101 --show-state` | Accepts; prints `state=q_accept steps=36`. |
+| Smoke: `tm run examples/binary_addition.tm --input 11#11 --trace` | Streams per-step trace to stderr, final tape `110` on stdout. |
+
+### PRD §6 success-criteria traceability
+
+- **§6.1 — Reader with no background can follow docs, run simplest example, read trace, understand it.**
+  - `docs/what-is-a-turing-machine.md` (intuition + 7-tuple), `docs/program-format.md` (annotated grammar + unary-successor walkthrough), `docs/cli.md` (flags + captured `--trace` sample), `docs/walkthrough-binary-addition.md` (step-by-step narration), `README.md` quick start, `examples/README.md` easy→hard index.
+- **§6.2 — Every listed example runs correctly from the CLI and is covered by E2E.**
+  - All ten programs under `examples/*.tm` are exercised by `tests/examples_e2e.rs` (14 tests, including multi-case tables for `unary_addition`, `binary_addition`, `binary_increment`, `binary_multiplication`, `approx_sqrt`, `matrix_multiplication`, plus accept+reject pairs for `even_length` and `palindrome`).
+- **§6.3 — `--trace` produces learner-followable output.**
+  - Format pinned by `src/trace.rs` unit tests (library suite); end-to-end by `tests/cli.rs::run_trace_streams_step_lines_to_stderr` and a captured excerpt in `docs/cli.md` / `docs/walkthrough-binary-addition.md`.
+- **§6.4 — Graceful rejection of malformed and non-halting programs.**
+  - Parse errors: `tests/cli.rs::parse_error_surfaces_diagnostic_and_exit_code_3` + `check_reports_error_on_invalid_file`, plus the `ParseErrorKind` coverage in `src/parser.rs` unit tests.
+  - Step-budget safety: `tests/cli.rs::run_reports_step_limit_with_exit_code_2` and `tests/examples_e2e.rs::non_halting_is_bounded`.
+- **§6.5 — Core code reads as reference material: small modules, descriptive names, doc comments for non-obvious *why*.**
+  - Module split under `src/` (`machine.rs`, `tape.rs`, `program.rs`, `parser.rs`, `trace.rs`, `error.rs`, `bin/tm.rs`); rustdoc on every public item verified by a clean `cargo doc --no-deps`; clippy `-D warnings` enforces style.
