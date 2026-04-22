@@ -16,6 +16,20 @@ use std::path::{Path, PathBuf};
 
 use turing_machine::{Halt, Machine, NullTracer, Program};
 
+/// Loop-forever program used by [`non_halting_is_bounded`].
+const LOOP_PROGRAM: &str = "\
+name: loop
+states: q0 q_halt
+input: 1
+tape: 1 _
+blank: _
+start: q0
+accept: q_halt
+
+q0 _ -> q0 _ R
+q0 1 -> q0 1 R
+";
+
 /// All example runs use the same generous step budget. The largest simple
 /// example (binary addition via repeated inc/dec) needs a few hundred steps
 /// for our test inputs; 10_000 leaves plenty of headroom while still
@@ -131,4 +145,89 @@ fn even_length_rejects_odd_strings() {
             "expected reject for {input:?}, got {halt:?}",
         );
     }
+}
+
+#[test]
+fn palindrome_accepts_palindromes() {
+    let p = load("palindrome.tm");
+    for input in ["", "0", "1", "00", "11", "010", "0110", "01010", "1001001"] {
+        let (_tape, halt) = run(&p, input);
+        assert_eq!(halt, Halt::Accept, "expected accept for {input:?}");
+    }
+}
+
+#[test]
+fn palindrome_rejects_non_palindromes() {
+    let p = load("palindrome.tm");
+    for input in ["01", "10", "001", "100", "0111"] {
+        let (_tape, halt) = run(&p, input);
+        assert!(
+            matches!(halt, Halt::Reject { .. }),
+            "expected reject for {input:?}, got {halt:?}",
+        );
+    }
+}
+
+#[test]
+fn approx_sqrt_computes_floor_sqrt() {
+    // The classic "sum of odd numbers" identity: floor(sqrt(n)) == k whenever
+    // k² ≤ n < (k+1)². Each pair below is (n-as-unary, floor(sqrt(n))-as-unary).
+    let p = load("approx_sqrt.tm");
+    for (input, expected) in [
+        ("", ""),                    // sqrt(0)   = 0
+        ("1", "1"),                  // sqrt(1)   = 1
+        ("111", "1"),                // sqrt(3)   = 1
+        ("1111", "11"),              // sqrt(4)   = 2
+        ("11111111", "11"),          // sqrt(8)   = 2
+        ("111111111", "111"),        // sqrt(9)   = 3
+        ("1111111111111111", "1111"),// sqrt(16)  = 4
+    ] {
+        assert_eq!(run(&p, input), (expected.to_string(), Halt::Accept));
+    }
+}
+
+#[test]
+fn binary_multiplication_multiplies_operands() {
+    let p = load("binary_multiplication.tm");
+    for (input, expected) in [
+        ("0#0", "0"),
+        ("1#0", "0"),
+        ("0#1", "0"),
+        ("1#1", "1"),
+        ("10#10", "100"),   // 2 * 2 = 4
+        ("11#11", "1001"),  // 3 * 3 = 9
+        ("101#11", "1111"), // 5 * 3 = 15
+        ("11#111", "10101"),// 3 * 7 = 21
+    ] {
+        assert_eq!(run(&p, input), (expected.to_string(), Halt::Accept));
+    }
+}
+
+#[test]
+fn matrix_multiplication_computes_product() {
+    // 2×2 matrices encoded row-major as `a11,a12,a21,a22#b11,b12,b21,b22`
+    // with each entry a unary tally (spec §9). Empty entries are zero.
+    let p = load("matrix_multiplication.tm");
+    for (input, expected) in [
+        (",,,#,,,",               ",,,"),              // 0 × 0 = 0
+        ("1,,,1#1,,,1",           "1,,,1"),            // I × I = I
+        ("1,,,#1,,,",             "1,,,"),             // only c11 nonzero
+        ("1,1,1,1#1,1,1,1",       "11,11,11,11"),      // J × J = 2J
+        ("11,,,1#1,,,1",          "11,,,1"),           // diag(2,1) × I
+        ("11,1,1,11#1,11,11,1",   "1111,11111,11111,1111"),
+    ] {
+        assert_eq!(run(&p, input), (expected.to_string(), Halt::Accept));
+    }
+}
+
+#[test]
+fn non_halting_is_bounded() {
+    // A one-state loop that keeps walking right forever: without a step
+    // budget the interpreter would run indefinitely. Spec §10.3 requires
+    // the CLI never hangs — `max_steps` is the backstop.
+    let program: Program = LOOP_PROGRAM.parse().expect("parse loop program");
+    let mut machine = Machine::new(&program, "").expect("input within Σ");
+    let outcome = machine.run(1_000, &mut NullTracer);
+    assert_eq!(outcome.halt, Halt::StepLimit);
+    assert_eq!(outcome.steps, 1_000);
 }

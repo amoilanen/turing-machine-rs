@@ -136,7 +136,8 @@ Ship the simpler half of the required programs plus their E2E tests. Each `.tm` 
 - `tests/examples_e2e.rs`: one `#[test]` per example, loading the file via `Program::from_file`, running on inline input constants, asserting `(trimmed_final_tape, Halt)`. Binary examples follow the `<arg1>#<arg2>` tape convention (spec §9).
 - Verification: `cargo test --test examples_e2e` green for each of these six programs; `tm check` passes on each file.
 
-### [ ] Step: Complex example programs + per-example E2E
+### [x] Step: Complex example programs + per-example E2E
+<!-- chat-id: b64ed4f6-fce9-4a50-815e-3a27f2cc711e -->
 
 Ship the advanced examples and the non-halting safety E2E.
 

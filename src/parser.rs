@@ -529,11 +529,14 @@ fn split_items(value: &str) -> Vec<&str> {
         .collect()
 }
 
-/// Parse a whitespace/comma-separated list of single-character symbols.
+/// Parse a whitespace-separated list of single-character symbols.
+///
+/// Symbol lists are split on whitespace only (not commas) so that `,` itself
+/// may be declared as a tape symbol — e.g. the matrix-multiplication example
+/// uses `,` to separate unary entries.
 fn collect_symbols(line: usize, col: usize, value: &str) -> Result<Vec<Symbol>, ParseError> {
-    let items = split_items(value);
-    let mut out = Vec::with_capacity(items.len());
-    for item in items {
+    let mut out = Vec::new();
+    for item in value.split_whitespace() {
         out.push(parse_single_symbol(line, col, item)?);
     }
     Ok(out)
