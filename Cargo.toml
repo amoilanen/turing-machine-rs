@@ -1,0 +1,30 @@
+[package]
+name = "turing_machine"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.78"
+description = "Educational Turing machine interpreter: library + `tm` CLI."
+license = "MIT"
+repository = "https://github.com/anton-a-moilanen/turing-machine-rs"
+readme = "README.md"
+
+[lib]
+name = "turing_machine"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tm"
+path = "src/bin/tm.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+thiserror = "1"
+anyhow = "1"
+
+[dev-dependencies]
+assert_cmd = "2"
+predicates = "3"
+insta = "1"
+
+[profile.release]
+lto = "thin"
